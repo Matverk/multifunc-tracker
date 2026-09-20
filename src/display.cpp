@@ -241,7 +241,7 @@ uint8_t mui_print_level(mui_t* ui, uint8_t msg) {
         if (sys_flags.UAUTO_DATA) {
             uint8_t width = u8g2.getDisplayWidth(), height = u8g2.getDisplayHeight();
             uint8_t x0 = width / 2, y0 = 12 + (height - 12) / 2;
-            float k = -(a.x - zero_level * 0.0001);
+            float k = (a.x - zero_level * 0.0001);
             u8g2.setClipWindow(8, 14, 56, height);
             u8g2.drawLine(x0, y0, width, constrain(y0 + k * (width - x0), 11, height));
             u8g2.drawLine(x0, y0, 0, constrain(y0 + k * (x0 - width), 11, height));

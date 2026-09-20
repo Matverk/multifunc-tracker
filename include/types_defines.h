@@ -15,9 +15,9 @@
 #define SPS 50      // жедаемая частота обновления системы, Гц
 #define WS (SPS/4)  // размер рабочего окна сглаживания
 #define CALC_NOISE_WS (SPS*2)   // размер выборки для расчёта шума акселерометра
-#define COR_AX 1.065    // коэфф. коррекции оси Х
-#define COR_AY 1.0      // коэфф. коррекции оси Y
-#define COR_AZ 1.04     // коэфф. коррекции оси Z
+#define COR_AX 1.037    // коэфф. коррекции оси Х
+#define COR_AY 1.058    // коэфф. коррекции оси Y
+#define COR_AZ 1.01     // коэфф. коррекции оси Z
 static_assert(SPS > 0 && SPS < 4000, "Частота работы ограничена");
 
 #define NAV_ACCEL_THRESHOLD 0.3 // порог реакции на наклон для навигации по меню, g
@@ -111,10 +111,12 @@ static_assert(SLEEP_TIMEOUT > PWR_ON_BTN_HOLD, "Время удержания д
 /// @param sps частота обновления системы
 /// @return частота для конфигурации ODR акселерометра, Гц
 constexpr uint16_t choose_accel_ODR(const uint16_t sps) {
+#ifndef _GYVERCORE_IN_USE
     uint16_t avail_accel_ODR[] = { 0,1,10,25,50,100,200,400,1600,5000 };
     for (const auto& i : avail_accel_ODR) {
         if (i >= sps) return i;
     }
+#endif
     return 50;
 }
 

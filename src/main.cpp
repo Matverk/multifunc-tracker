@@ -256,7 +256,7 @@ void loop() {
     uint32_t start_loop_ms = millis();
     a = get_denoized_accel(accel, sigs);
     if (sys_flags.STEPS_COUNTING) {
-        absg = sqrtf(sq(a.x) + /*sq(a.y) +*/ sq(a.z));
+        absg = sqrtf(sq(a.x) + sq(a.y) + sq(a.z));
         steps.tick(absg);
     }
     if (!sys_flags.UI_OFF) {    // дисплей включён/не заблокирован
@@ -278,11 +278,11 @@ void loop() {
             }
             switch (formid) {
             case MUI_MAIN_SELECT_FORM:
-                tilt_select(mui, a.z);
+                tilt_select(mui, -a.z);
                 break;
             case MUI_STEPS_CAL_PROC_FORM: break;
             default:
-                tilt_select(mui, a.x);
+                tilt_select(mui, -a.x);
                 break;
             }
         } else {
