@@ -22,8 +22,9 @@ public:
         _threshold = STEPS_THR * 100;
         _prelim_steps = 0;
         _last_steps_cnt = 0;
-        _steps_cnt = 0;
-        _state_chng_ms = 0;
+        _steps_cnt = 118435;
+        _fast_invalid_flag = 0;
+        _step_start_ms = 0;
         _FSMstate = IDLE;
     };
     uint8_t get_thr() { return _threshold; }
@@ -55,15 +56,16 @@ public:
 private:
     uint8_t _threshold;         // динамический порог ускорения в сотых долях g. Например, `_threshold = 42 <=>` порог: (1 +- 0,42)
     uint32_t _last_steps_cnt;   // число шагов в последнем отрезке записи
-    uint32_t _state_chng_ms;    // время смены состояния
     uint32_t _steps_cnt;        // суммарное число шагов
+    uint16_t _step_start_ms;    // время начала шага
+    uint16_t _fast_invalid_ms;  // время начала неправильных шагов
+    uint8_t _fast_invalid_flag; // флаг неправильных шагов
     uint8_t _prelim_steps : 4;  // предварительные шаги для фильтрации
 
     // состояние конечного автомата алгоритма
     enum state {
         IDLE,       // нет шагов, ожидание появления новых
-        FIRST_PEAK, // 1 пик был, ждём нуля
-        FIRST_ZERO, // 1 ноль был, ждём 2 пика
+        FIRST_PEAK, // 1 пик был, ждём второй
         SEC_PEAK    // 2 пик (отрицательный) был, ждём нуля
     } _FSMstate : 4;
 };

@@ -98,14 +98,12 @@ bool Steps::tick(const float& aabs) {
         if (aabs > (1 + _threshold * 0.01)) _FSMstate = FIRST_PEAK;
         break;
     case FIRST_PEAK:
-        if (aabs < 1) _FSMstate = FIRST_ZERO;
-        break;
-    case FIRST_ZERO:
         if (aabs < (1 - _threshold * 0.01)) _FSMstate = SEC_PEAK;
         break;
     case SEC_PEAK:
         if (aabs > 1) {
             ++_prelim_steps;
+            _fast_invalid_flag = 0;
             _FSMstate = IDLE;
             // Serial.println(F("+1 step"));
         }
@@ -114,23 +112,30 @@ bool Steps::tick(const float& aabs) {
         _FSMstate = IDLE;
         break;
     }
-    uint32_t cur_ms = millis();
+    uint16_t cur_ms = millis();
     bool state_changed = _FSMstate != st;
     if (state_changed) {
         if (_FSMstate == FIRST_PEAK) {
-            if (cur_ms - _state_chng_ms < Tmin) {   // слишком быстро трясём
+            if (cur_ms - _step_start_ms < Tmin) {   // слишком быстро трясём
                 _FSMstate = IDLE;
-                _prelim_steps = 0;
+                if (!_fast_invalid_flag) {
+                    _fast_invalid_flag = 1;
+                    _fast_invalid_ms = cur_ms;
+                } else if (cur_ms - _fast_invalid_ms > Tmax) {  // игнорируем счёт быстрых шагов в течение макс. времени, потом сбрасываем предвар.счёт
+                    _prelim_steps = 0;
+                    _fast_invalid_flag = 0;
+                }
                 // Serial.println(F("too fast"));
             } else if (_prelim_steps >= 5) {
                 _last_steps_cnt += _prelim_steps;
                 _prelim_steps = 0;
             }
-            _state_chng_ms = cur_ms;
+            _step_start_ms = cur_ms;
         }
-    } else if (_FSMstate != IDLE && cur_ms - _state_chng_ms > Tmax) {   // слишком медленно
+    } else if (_FSMstate != IDLE && cur_ms - _step_start_ms > Tmax) {   // слишком медленно
         _FSMstate = IDLE;
         _prelim_steps = 0;
+        _fast_invalid_flag = 0;
         // Serial.println(F("too slow"));
     }
     return state_changed;

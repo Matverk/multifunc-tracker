@@ -38,24 +38,18 @@ def filter_printable_characters(literal_content):
         if text[i] == "\\":
             if i + 1 < n:
                 next_char = text[i + 1]
-
                 # Управляющие/форматирующие символы — ИГНОРИРУЕМ (не печатаются как текст)
                 if next_char in ("n", "t", "r", "v", "f", "a", "b", "0"):
                     i += 2
-
                 # Экранированные печатные символы — ДОБАВЛЯЕМ символ без слэша
                 elif next_char in ('"', "'", "?", "\\"):
                     result.append(next_char)
                     i += 2
-
                 # 16-ричные escape-последовательности (\xHH) — пропускаем
                 elif next_char == "x":
                     i += 2
-                    while (
-                        i < n and text[i] in "0123456789abcdefABCDEF"
-                    ):  # пропускаем hex-цифры
+                    while i < n and text[i] in "0123456789abcdefABCDEF":  # пропускаем hex-цифры
                         i += 1
-
                 else:
                     # Для прочих неизвестных escape-последовательностей берем следующий символ
                     result.append(next_char)
@@ -112,9 +106,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         file_path = sys.argv[1]
     else:
-        raise ValueError(
-            "Использование:\npython <файл .py> <файл для обработки> <пакетный режим: 1 или 0>")
-
+        raise ValueError("Использование:\npython <файл .py> <файл для обработки> <пакетный режим: 1 или 0>")
     try:
         process_file(file_path, int(sys.argv[2]) == True)
     except:

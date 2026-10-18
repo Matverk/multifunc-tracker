@@ -12,22 +12,22 @@
 #define ACCEL_CS_PIN 10 // пин chip select акселерометра
 
 #define I2CCLK 100000   // частота I2C, Гц
-#define SPS 50      // жедаемая частота обновления системы, Гц
+#define SPS 50      // желаемая частота обновления системы, Гц
 #define WS (SPS/4)  // размер рабочего окна сглаживания
 #define CALC_NOISE_WS (SPS*2)   // размер выборки для расчёта шума акселерометра
 #define COR_AX 1.037    // коэфф. коррекции оси Х
 #define COR_AY 1.058    // коэфф. коррекции оси Y
 #define COR_AZ 1.01     // коэфф. коррекции оси Z
-static_assert(SPS > 0 && SPS < 4000, "Частота работы ограничена");
+static_assert(SPS > 0 && SPS < 1000, "Частота работы ограничена");
 
 #define NAV_ACCEL_THRESHOLD 0.3 // порог реакции на наклон для навигации по меню, g
 
 #pragma region Настройки шагомера
-#define STEPS_MIN_FREQ 1.3  // мин. частота шагов, Гц
-#define STEPS_MAX_FREQ 3.3  // макс. частота шагов, Гц
+#define STEPS_MIN_FREQ 1.2  // мин. частота шагов, Гц
+#define STEPS_MAX_FREQ 3.2  // макс. частота шагов, Гц
 #define STEPS_THR 0.13      // начальный порог наличия пика, отклонение от 1 g
 #define STEPS_CALIB_AMT 100 // кол-во шагов для проведения калибровки
-#define INIT_STEP_LEN 77    // изначальная длина шага
+#define INIT_STEP_LEN 77    // изначальная длина шага, см
 
 #pragma region Настройки кнопки uButton.h
 #define UB_DEB_TIME 5       // антидребезг, мс
@@ -69,11 +69,9 @@ static_assert(SPS > 0 && SPS < 4000, "Частота работы огранич
 #define MUI_SET_HOLD_GO (3500-UB_HOLD_TIME-UB_STEP_TIME)    // время удержания кнопки для запуска действия настроек
 
 #define OLED_CONTRAST 20        // яркость (контрастность) дисплея, 0...255
-#define DISPLAY_TIMEOUT 50000   // время бездействия (без нажатий на кнопку) для ухода в сон, мс
-#define SLEEP_TIMEOUT 4000      // время бездействия для ухода в сон после прерывания кнопки во сне, мс
-#define PWR_ON_BTN_HOLD 3000    // время удержания для выхода из спящего режима, мс
-
-static_assert(SLEEP_TIMEOUT > PWR_ON_BTN_HOLD, "Время удержания для пробуждения должно быть меньше, чем время повторного засыпания");
+#define DISPLAY_TIMEOUT 40000   // время бездействия (без нажатий на кнопку) для ухода в сон, мс
+#define PWR_ON_BTN_HOLD 2800    // время удержания для выхода из спящего режима, мс
+#define SLEEP_TIMEOUT (PWR_ON_BTN_HOLD+4*1000/SPS)  // время бездействия для ухода в сон после прерывания кнопки во сне, мс
 
 #define ACCEL_NAME "LIS3DH"
 #define IRTHERM_NAME "MLX90614"
@@ -132,7 +130,7 @@ typedef union {
         uint8_t UAUTO_DATA : 1; // автообновление данных
         uint8_t UUSR_DATA : 1;  // обновление по запросу пользователя
         uint8_t UI_OFF : 1;     // пользовательский интерфейс недоступен (дисплей выключен или нельзя обновлять)
-        uint8_t NAV_DIR: 1; // направление навигации (лево/право), текущий фокус
+        uint8_t NAV_DIR : 1; // направление навигации (лево/право), текущий фокус
         uint8_t ECO_UPD : 1;    // нужно последний раз обновить экран (для ограничения обновлений)
         uint8_t STEPS_COUNTING : 1; // включен подсчёт шагов
     };

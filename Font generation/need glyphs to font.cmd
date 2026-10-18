@@ -4,7 +4,7 @@ chcp 1251
 cd /d %~dp0
 
 set "cheader=../include/myfont.h"
-set "includeU8G2_str=#include ^<U8g2lib.h%^>"
+set "includeU8G2_str=#include ^<U8g2lib.h^>"
 
 for /f "delims=" %%i in ('python "get font glyphs.py" "need glyphs RU NORMAL.txt" 1') do set pyres=%%i
 echo %includeU8G2_str% > %cheader%
